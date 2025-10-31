@@ -7,9 +7,10 @@ import { useAuth } from "./context/useAuth";
 import SideBarNew from "./components/SideBarNew";
 import TopBar from "./components/TopBar";
 import Footer from "./components/Footer";
-import Login from "./pages/Login";
+import LoginBackend from "./pages/LoginBackend";
 import Dashboard from "./pages/Dashboard";
-import NotasNew from "./pages/NotasNew";
+import NotasBackend from "./pages/NotasBackend";
+import RegistroUsuarios from "./pages/RegistroUsuarios";
 import Materias from "./pages/Materias";
 import Estudiantes from "./pages/Estudiantes";
 import Historial from "./pages/Historial";
@@ -50,23 +51,32 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          {/* Ruta de Login con Backend */}
+          <Route path="/login" element={<LoginBackend />} />
+          
+          {/* Ruta de Registro (Pública) */}
+          <Route path="/registro" element={<RegistroUsuarios />} />
+          
           <Route
             path="/*"
             element={
               <PrivateRoute roles={["admin", "profesor", "estudiante"]}>
                 <AppLayout>
                   <Routes>
+                    {/* Redirigir home a notas */}
                     <Route path="/" element={<Navigate to="/notas" replace />} />
+                    
                     <Route path="/dashboard" element={<Dashboard />} />
                     
-                    {/* Módulo de Notas */}
-                    <Route path="/notas" element={<NotasNew />} />
+                    {/* Módulo de Notas - Backend Integrado */}
+                    <Route path="/notas" element={<NotasBackend />} />
+                    
+                    {/* Ruta de Registro dentro de la app (para admins) */}
                     <Route 
-                      path="/notas/crear" 
+                      path="/registro-usuarios" 
                       element={
-                        <PrivateRoute roles={["admin", "profesor"]}>
-                          <NotasNew />
+                        <PrivateRoute roles={["admin"]}>
+                          <RegistroUsuarios />
                         </PrivateRoute>
                       } 
                     />

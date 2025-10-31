@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Registro Usuario</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: white;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test de Registro de Usuarios</h1>
+    
+    <div class="test-section">
+        <h2>1. Verificar Backend</h2>
+        <button onclick="testBackend()">Probar Conexión Backend</button>
+        <div id="backend-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Crear Estudiante</h2>
+        <button onclick="testCrearEstudiante()">Crear Estudiante de Prueba</button>
+        <div id="estudiante-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Crear Docente</h2>
+        <button onclick="testCrearDocente()">Crear Docente de Prueba</button>
+        <div id="docente-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Login</h2>
+        <button onclick="testLogin()">Probar Login</button>
+        <div id="login-result" class="result"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.innerHTML = 'Conectando al backend...';
+            
+            try {
+                const response = await fetch(`${API_URL}/actuator/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<span class="success">✅ Backend conectado!</span>\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Error: ${response.status}</span>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error de conexión: ${error.message}</span>\n\n¿El backend está corriendo en http://localhost:8080?`;
+            }
+        }
+
+        async function testCrearEstudiante() {
+            const resultDiv = document.getElementById('estudiante-result');
+            resultDiv.innerHTML = 'Creando estudiante...';
+            
+            const estudiante = {
+                nombre: "Test Estudiante " + Date.now(),
+                correo: `estudiante${Date.now()}@test.com`,
+                contraseña: "test123",
+                fechaNacimiento: "2000-01-15",
+                grupoId: null  // NULL porque no hay grupos creados aún
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/estudiante`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(estudiante)
+                });
+
+                const data = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const jsonData = JSON.parse(data);
+                        resultDiv.innerHTML = `<span class="success">✅ Estudiante creado!</span>\n\nDatos enviados:\n${JSON.stringify(estudiante, null, 2)}\n\nRespuesta:\n${JSON.stringify(jsonData, null, 2)}`;
+                    } catch {
+                        resultDiv.innerHTML = `<span class="success">✅ Estudiante creado!</span>\n\nRespuesta: ${data}`;
+                    }
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Error ${response.status}:</span>\n${data}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function testCrearDocente() {
+            const resultDiv = document.getElementById('docente-result');
+            resultDiv.innerHTML = 'Creando docente...';
+            
+            const docente = {
+                nombre: "Test Docente " + Date.now(),
+                correo: `docente${Date.now()}@test.com`,
+                contraseña: "test123",
+                especialidad: "DESARROLLO_BACKEND",
+                nivelAcademico: "MAESTRIA",
+                departamento: "Antioquia"  // Valores correctos: Antioquia o Choco
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/docente`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(docente)
+                });
+
+                const data = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const jsonData = JSON.parse(data);
+                        resultDiv.innerHTML = `<span class="success">✅ Docente creado!</span>\n\nDatos enviados:\n${JSON.stringify(docente, null, 2)}\n\nRespuesta:\n${JSON.stringify(jsonData, null, 2)}`;
+                    } catch {
+                        resultDiv.innerHTML = `<span class="success">✅ Docente creado!</span>\n\nRespuesta: ${data}`;
+                    }
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Error ${response.status}:</span>\n${data}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = 'Probando login...';
+            
+            const credentials = {
+                correo: "estudiante@test.com",
+                contraseña: "test123"
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(credentials)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<span class="success">✅ Login exitoso!</span>\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Error ${response.status}:</span>\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

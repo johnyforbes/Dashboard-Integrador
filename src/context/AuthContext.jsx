@@ -1,9 +1,7 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { AuthContext } from './AuthContextCreate';
-import AuthService from '../services/authService';
+import AuthServiceBackend from '../services/authServiceBackend';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -11,7 +9,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const initAuth = () => {
-      const currentUser = AuthService.getCurrentUser();
+      const currentUser = AuthServiceBackend.getCurrentUser();
       setUser(currentUser);
       setLoading(false);
     };
@@ -22,7 +20,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const response = await AuthService.login(email, password);
+      const response = await AuthServiceBackend.login(email, password);
       if (response.success) {
         setUser(response.user);
         toast.success(response.message);
@@ -41,7 +39,7 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     setLoading(true);
     try {
-      const response = await AuthService.register(userData);
+      const response = await AuthServiceBackend.register(userData);
       if (response.success) {
         setUser(response.user);
         toast.success(response.message);
@@ -58,14 +56,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    const response = AuthService.logout();
+    const response = AuthServiceBackend.logout();
     setUser(null);
     toast.info(response.message);
   };
 
   const updateProfile = async (updates) => {
     try {
-      const response = await AuthService.updateProfile(updates);
+      const response = await AuthServiceBackend.updateProfile(updates);
       if (response.success) {
         setUser(response.user);
         toast.success(response.message);
@@ -81,7 +79,7 @@ export const AuthProvider = ({ children }) => {
 
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      const response = await AuthService.changePassword(currentPassword, newPassword);
+      const response = await AuthServiceBackend.changePassword(currentPassword, newPassword);
       if (response.success) {
         toast.success(response.message);
       } else {
@@ -95,12 +93,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const hasRole = (roles) => {
-    return AuthService.hasRole(roles);
+    return AuthServiceBackend.hasRole(roles);
   };
 
   const getUserStats = () => {
     if (!user) return null;
-    return AuthService.getUserStats(user.id);
+    return AuthServiceBackend.getUserStats(user.id);
   };
 
   const value = {
